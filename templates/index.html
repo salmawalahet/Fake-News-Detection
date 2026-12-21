@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detector - AI-Powered Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-gradient"></div>
+    
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🔍</div>
+                <h1>Fake News Detector</h1>
+            </div>
+            <p class="tagline">AI-Powered Truth Analysis</p>
+        </header>
+
+        <main class="main-content">
+            <div class="card input-card">
+                <h2>Analyze News Article</h2>
+                <p class="card-description">Paste your news article below and our AI will analyze its credibility</p>
+                
+                <form id="prediction-form">
+                    <div class="input-group">
+                        <label for="news-text">Article Text</label>
+                        <textarea 
+                            id="news-text" 
+                            name="text" 
+                            rows="10" 
+                            placeholder="Paste your news article here... (minimum 10 characters)"
+                            required
+                        ></textarea>
+                        <div class="char-count">
+                            <span id="char-counter">0</span> characters
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" id="analyze-btn">
+                        <span class="btn-text">Analyze Article</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="spinner"></span>
+                            Analyzing...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card results-card" id="results-card" style="display: none;">
+                <h2>Analysis Results</h2>
+                
+                <div class="result-main" id="result-main">
+                    <div class="prediction-badge" id="prediction-badge">
+                        <span class="badge-icon" id="badge-icon">✓</span>
+                        <span class="badge-text" id="badge-text">REAL NEWS</span>
+                    </div>
+                    
+                    <div class="confidence-section">
+                        <div class="confidence-label">Confidence Level</div>
+                        <div class="confidence-value" id="confidence-value">95.3%</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidence-fill" style="width: 95.3%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="probabilities">
+                    <div class="prob-item prob-real">
+                        <div class="prob-label">Real News</div>
+                        <div class="prob-value" id="prob-real">95.3%</div>
+                        <div class="prob-bar">
+                            <div class="prob-fill" id="prob-real-fill" style="width: 95.3%"></div>
+                        </div>
+                    </div>
+                    <div class="prob-item prob-fake">
+                        <div class="prob-label">Fake News</div>
+                        <div class="prob-value" id="prob-fake">4.7%</div>
+                        <div class="prob-bar">
+                            <div class="prob-fill" id="prob-fake-fill" style="width: 4.7%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-secondary" id="analyze-another">Analyze Another Article</button>
+            </div>
+
+            <div class="card error-card" id="error-card" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <h3>Error</h3>
+                <p class="error-message" id="error-message">Something went wrong</p>
+                <button class="btn-secondary" id="retry-btn">Try Again</button>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Powered by DistilBERT AI Model • Built with Flask & Modern Web Technologies</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
