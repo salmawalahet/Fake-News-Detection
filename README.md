@@ -1,63 +1,73 @@
 # Fake News Detection
 
-A modular machine learning project for detecting fake news articles using both traditional ML (Logistic Regression) and modern deep learning (DistilBERT) approaches.
+A modular machine learning project and Flask web application for detecting fake news articles using both traditional ML (Logistic Regression) and deep learning (DistilBERT).
 
 ## Features
 
-- **Modular Architecture**: Clean separation of concerns with dedicated modules for data loading, preprocessing, and model training
-- **Multiple Models**: Support for both Logistic Regression (fast, efficient) and Transformer models (high accuracy)
-- **Flexible CLI**: Command-line arguments for easy experimentation
-- **Progress Tracking**: Visual progress bars and detailed logging
-- **Memory Efficient**: Options to limit dataset size for testing and development
+- **Modular Architecture**: Dedicated modules for data loading, text preprocessing, model training, and inference
+- **Multiple Models**: Support for both Logistic Regression (fast, lightweight) and DistilBERT (transformer-based)
+- **Web Interface & API**: Flask web app (`app.py`) with a UI and JSON `/predict` and `/health` endpoints
+- **Flexible CLI**: Command-line arguments in `main.py` for training and experimentation
+- **Progress Tracking**: Visual progress bars and structured logging
+- **Memory Efficient**: Options to limit dataset size for quick testing and development
 
 ## Project Structure
 
 ```
 .
+├── app.py                  # Flask web application
+├── main.py                 # Main training script
+├── requirements.txt        # Python dependencies
 ├── src/
 │   ├── __init__.py
 │   ├── data_loader.py      # Dataset downloading and loading
+│   ├── inference.py        # Trained model inference wrapper (FakeNewsDetector)
+│   ├── model.py            # Model definitions (Logistic Regression & Transformer)
 │   ├── preprocessor.py     # Text cleaning and preprocessing
-│   ├── model.py            # Model definitions (LR & Transformer)
 │   └── utils.py            # Logging and utility functions
-├── main.py                 # Main training script
-├── requirements.txt        # Python dependencies
-└── README.md              # This file
+├── static/
+│   ├── script.js           # Frontend logic
+│   └── style.css           # Web UI styling
+├── templates/
+│   └── index.html          # Web UI template
+└── README.md
 ```
 
 ## Installation
 
-1. Install dependencies:
+1. Create and activate a virtual environment (recommended):
+```bash
+python -m venv .venv
+```
+- Windows (PowerShell): `.venv\Scripts\Activate.ps1`
+- macOS / Linux: `source .venv/bin/activate`
+
+2. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Download NLTK data (automatically handled on first run)
+3. NLTK data is downloaded automatically on first run.
 
 ## Usage
 
-### Quick Test (Limited Data)
+### 1. Train Models (`main.py`)
+
 ```bash
-# Train both models on limited data
+# Quick test with limited data
 python main.py --limit 100 --bert-limit 500
-```
 
-### Train Logistic Regression Only
-```bash
+# Train Logistic Regression only
 python main.py --model logistic
-```
 
-### Train BERT Only
-```bash
+# Train DistilBERT only
 python main.py --model bert --epochs 3 --batch-size 32
-```
 
-### Full Training (All Data, Both Models)
-```bash
+# Train both models on all data
 python main.py --model both
 ```
 
-## Command-Line Arguments
+#### Command-Line Arguments
 
 | Argument | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -70,6 +80,35 @@ python main.py --model both
 | `--seed` | int | 42 | Random seed for reproducibility |
 | `--verbose` | flag | False | Enable verbose logging |
 
+### 2. Run the Web Application (`app.py`)
+
+Make sure a trained DistilBERT checkpoint exists at `./models/bert_ckpt/checkpoint-63` (or update `model_path` in `src/inference.py`), then start the Flask server:
+
+```bash
+python app.py
+```
+
+Open `http://localhost:5000` in your browser.
+
+#### API Endpoints
+
+- `GET /` — Serves the web UI.
+- `GET /health` — Returns server and model status (`{"status": "healthy", "model_loaded": true|false}`).
+- `POST /predict` — Classifies an article.
+  - Request JSON: `{"text": "Your news article text (at least 10 characters)..."}`
+  - Response JSON:
+    ```json
+    {
+      "success": true,
+      "prediction": "REAL",
+      "confidence": 98.42,
+      "probabilities": {
+        "real": 98.42,
+        "fake": 1.58
+      }
+    }
+    ```
+
 ## Performance
 
 ### Logistic Regression
@@ -78,7 +117,7 @@ python main.py --model both
 - **Accuracy**: ~92-94% on test set
 
 ### DistilBERT
-- **Speed**: Slower but still efficient (smaller than BERT)
+- **Speed**: Slower than Logistic Regression, efficient for a transformer
 - **Memory**: Higher memory usage
 - **Accuracy**: ~95-97% on test set
 
@@ -89,14 +128,3 @@ This project uses the [Fake and Real News Dataset](https://www.kaggle.com/datase
 - **Fake.csv**: Fake news articles
 
 The dataset is automatically downloaded using `kagglehub` on first run.
-
-## Improvements Over Original Code
-
-1. **Modularity**: Separated monolithic script into logical modules
-2. **CLI Arguments**: No more hardcoded values - everything is configurable
-3. **Better Logging**: Professional logging instead of print statements
-4. **Progress Bars**: Visual feedback during preprocessing
-5. **Type Safety**: Better structured classes with clear interfaces
-6. **Documentation**: Comprehensive docstrings and README
-7. **Memory Efficiency**: Options to limit data for testing
-8. **Reproducibility**: Seed setting for consistent results
